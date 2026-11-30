@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
 const AUTH_KEY = 'barberia_auth';
 
@@ -64,6 +64,12 @@ export function AuthProvider({ children }) {
     setUser(null);
     setToken(null);
   }, []);
+
+  useEffect(() => {
+    const expireSession = () => logout();
+    window.addEventListener('barberia:session-expired', expireSession);
+    return () => window.removeEventListener('barberia:session-expired', expireSession);
+  }, [logout]);
 
   const isAdmin = user?.rol === 'ADMIN';
 

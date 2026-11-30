@@ -74,11 +74,16 @@ function Navbar() {
 
             {/* Botón Login / Logout */}
             {!user ? (
-              <li className="nav-item">
-                <NavLink className="btn btn-warning btn-sm ms-lg-2" to="/login">
-                  Iniciar sesión
-                </NavLink>
-              </li>
+              <>
+                <li className="nav-item">
+                  <NavLink className="nav-link" to="/registro">Crear cuenta</NavLink>
+                </li>
+                <li className="nav-item">
+                  <NavLink className="btn btn-warning btn-sm ms-lg-2" to="/login">
+                    Iniciar sesión
+                  </NavLink>
+                </li>
+              </>
             ) : (
               <li className="nav-item d-flex align-items-center gap-2 ms-lg-2">
                 <span className="text-warning small fw-semibold">

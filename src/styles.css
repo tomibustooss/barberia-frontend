@@ -87,6 +87,14 @@ select {
   object-fit: cover;
 }
 
+.service-card__placeholder {
+  background: linear-gradient(135deg, #292521, #8b6a3d);
+}
+
+.appointment-card {
+  background: rgba(255, 255, 255, 0.72);
+}
+
 .promo-card {
   background: linear-gradient(160deg, #1d1d1d 0%, #3f2d13 100%);
   color: #fff;

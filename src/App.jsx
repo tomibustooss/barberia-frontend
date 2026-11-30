@@ -13,6 +13,7 @@ import BookingPage from './pages/BookingPage.jsx';
 import ClientAreaPage from './pages/ClientAreaPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
+import RegisterPage from './pages/RegisterPage.jsx';
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
               <Route path="/promociones" element={<PromotionsPage />} />
               <Route path="/agendamiento" element={<BookingPage />} />
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/registro" element={<RegisterPage />} />
 
               {/* Rutas protegidas: requieren autenticación */}
               <Route

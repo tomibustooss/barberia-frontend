@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-
-const API_BASE = 'http://localhost:8081';
+import { loginUsuario } from '../services/barberiaApi';
 
 function LoginPage() {
   const [credentials, setCredentials] = useState({ correo: '', password: '' });
@@ -10,6 +9,14 @@ function LoginPage() {
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const returnPath = () => {
+    const from = location.state?.from;
+    if (from?.pathname) return `${from.pathname}${from.search || ''}${from.hash || ''}`;
+    const redirect = new URLSearchParams(location.search).get('redirect');
+    return redirect?.startsWith('/') && !redirect.startsWith('//') ? redirect : '';
+  };
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -28,30 +35,12 @@ function LoginPage() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${API_BASE}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(credentials)
-      });
-
-      if (!response.ok) {
-        const msg = await response.text();
-        setError(msg || 'Credenciales incorrectas. Intente nuevamente.');
-        return;
-      }
-
-      const data = await response.json();
-      // data = { token, id, correo, nombre, rol }
+      const data = await loginUsuario(credentials);
       login(data);
 
-      // Redirigir según rol
-      if (data.rol === 'ADMIN') {
-        navigate('/administracion');
-      } else {
-        navigate('/clientes');
-      }
-    } catch {
-      setError('No se pudo conectar con el servidor. Verifique que el backend esté activo.');
+      navigate(returnPath() || (data.rol === 'ADMIN' ? '/administracion' : '/clientes'), { replace: true });
+    } catch (requestError) {
+      setError(requestError.message || 'No se pudo iniciar sesión. Intenta nuevamente.');
     } finally {
       setLoading(false);
     }
@@ -95,18 +84,11 @@ function LoginPage() {
           </button>
         </form>
 
-        {error && (
-          <div className="alert alert-danger mt-3 mb-0">
-            {error}
-          </div>
-        )}
-
-        {/* Ayuda para la demo */}
-        <div className="mt-4 p-3 bg-light rounded small text-muted">
-          <strong>Demo:</strong><br />
-          Admin: <code>admin@barberia.cl</code> / <code>admin123</code><br />
-          Cliente: <code>cliente@barberia.cl</code> / <code>cliente123</code>
-        </div>
+        {error && <div className="alert alert-danger mt-3 mb-0" role="alert">{error}</div>}
+        <p className="mt-4 mb-0 text-center">
+          ¿Aún no tienes cuenta?{' '}
+          <Link to={`/registro${location.search}`} state={location.state} className="fw-semibold text-dark">Crear cuenta</Link>
+        </p>
       </div>
     </div>
   );

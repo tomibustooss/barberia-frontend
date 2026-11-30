@@ -5,14 +5,14 @@ import { getServices } from '../services/barberiaApi';
 
 function ServicesPage() {
   const [services, setServices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    async function load() {
-      const result = await getServices();
-      setServices(result);
-    }
-
-    load();
+    getServices()
+      .then(setServices)
+      .catch((loadError) => setError(loadError.message || 'No se pudieron cargar los servicios.'))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -25,6 +25,9 @@ function ServicesPage() {
         <Link to="/agendamiento" className="btn btn-warning">Agendar ahora</Link>
       </div>
 
+      {loading && <p role="status">Cargando servicios…</p>}
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {!loading && !error && services.length === 0 && <p className="text-muted">No hay servicios disponibles en este momento.</p>}
       <div className="row g-4">
         {services.map((service) => (
           <div className="col-md-6 col-xl-3" key={service.id}>

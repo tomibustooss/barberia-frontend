@@ -3,13 +3,14 @@ import { getPromotions } from '../services/barberiaApi';
 
 function PromotionsPage() {
   const [promotions, setPromotions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    async function load() {
-      setPromotions(await getPromotions());
-    }
-
-    load();
+    getPromotions()
+      .then(setPromotions)
+      .catch((loadError) => setError(loadError.message || 'No se pudieron cargar las promociones.'))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -18,6 +19,9 @@ function PromotionsPage() {
         <span className="section-tag">Ofertas</span>
         <h1 className="mb-0">Promociones activas</h1>
       </div>
+      {loading && <p role="status">Cargando promociones…</p>}
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {!loading && !error && promotions.length === 0 && <p className="text-muted">No hay promociones activas.</p>}
       <div className="row g-4">
         {promotions.map((promo) => (
           <div className="col-md-6 col-xl-4" key={promo.id}>

@@ -18,10 +18,10 @@ function jwtCon(payload) {
 }
 
 describe('Adaptadores backend → vista', () => {
-  it('convierte la especialidad del barbero (objeto) en texto y completa la foto', () => {
+  it('convierte la especialidad del barbero (objeto) en texto sin inventar datos del backend', () => {
     const barbero = adaptarBarbero({ id: 1, nombre: 'Miguel Ortega', especialidad: { id: 1, nombre: 'Cortes modernos' } });
     expect(barbero.especialidad).toBe('Cortes modernos');
-    expect(barbero.foto).toContain('unsplash');
+    expect(barbero.foto).toBeUndefined();
   });
 
   it('arma el título, el descuento y la vigencia de una promoción del backend', () => {
@@ -51,14 +51,14 @@ describe('Reserva de citas', () => {
   beforeEach(() => localStorage.clear());
 
   it('pide iniciar sesión antes de reservar', async () => {
-    const respuesta = await createAppointment({ servicioId: 1, barberoId: 1, fecha: '2026-12-10', hora: '10:00' });
-    expect(respuesta.error).toContain('iniciar sesión');
+    await expectAsync(createAppointment({ servicioId: 1, barberoId: 1, fecha: '2026-12-10', hora: '10:00' }))
+      .toBeRejectedWithError(/iniciar sesión/);
   });
 
   it('no deja reservar a una cuenta de administrador', async () => {
     localStorage.setItem('barberia_auth', JSON.stringify({ id: 1, rol: 'ADMIN', token: 'x' }));
-    const respuesta = await createAppointment({ servicioId: 1, barberoId: 1, fecha: '2026-12-10', hora: '10:00' });
-    expect(respuesta.error).toContain('cliente');
+    await expectAsync(createAppointment({ servicioId: 1, barberoId: 1, fecha: '2026-12-10', hora: '10:00' }))
+      .toBeRejectedWithError(/cliente/);
   });
 });
 
